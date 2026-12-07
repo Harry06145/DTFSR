@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pt
+*.pth
+runs/
+eval/
+out/
+data/
+.DS_Store
+.vscode/
