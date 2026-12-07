@@ -1,0 +1,61 @@
+# Flow-matching teacher: unconditional velocity field of the NIR-IIb window.
+# 22k steps on 4 GPUs, batch 4 per GPU -> paper's teacher checkpoint.
+
+data:
+  root: /path/to/NIR-II-unpaired      # <root>/{train,val,test}/{A,B}
+  train_split: train
+  val_split: val
+  test_split: test
+  domain_a: A
+  domain_b: B
+  ext: .png
+  image_size: [512, 640]              # native acquisition, no resizing
+  resize_mode: none
+  sr_factor: 1
+  augment: true
+  paired: false
+  channels: 1
+  num_workers: 8
+  pin_memory: true
+
+
+unet:
+  in_channels: 1
+  out_channels: 1
+  base_channels: 64
+  channel_mults: [1, 2, 4, 8]
+  num_res_blocks: 2
+  attention_resolutions: [8]
+  dropout: 0.0
+  num_groups: 32
+  time_embed_dim: 256
+  grad_checkpoint: true
+  cond_mode: none
+  cond_channels: 0
+
+train:
+  output_dir: runs
+  exp_name: teacher_wfi
+  seed: 1234
+  batch_size: 4
+  accum_steps: 1
+  lr: 0.0001
+  weight_decay: 0.0
+  grad_clip: 1.0
+  ema_decay: 0.9999
+  epochs: 200
+  max_steps: 22000
+  save_every: 1000
+  val_every: 1000
+  num_val_samples: 4
+  amp: true
+  amp_dtype: bf16
+  device: auto
+  log_every: 50
+  loss_weight: uniform
+  cond_dropout: 0.0
+
+fm:
+  t_scale: 1000.0
+  solver: euler
+  sample_every: 1000

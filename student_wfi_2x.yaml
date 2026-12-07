@@ -1,0 +1,115 @@
+# DTFSR student on the wide-field (WFI) NIR-II dataset, 2x grid (640x512 -> 1280x1024).
+# 6k steps, batch 2 per GPU on 4 GPUs (effective batch 8), lr 1e-4.
+
+data:
+  root: /path/to/NIR-II-unpaired
+  train_split: train
+  val_split: val
+  test_split: test
+  domain_a: A
+  domain_b: B
+  ext: .png
+  image_size: [1024, 1280]            # target grid: bicubic upsampling of both windows
+  resize_mode: resize
+  sr_factor: 1
+  augment: true
+  paired: false
+  channels: 1
+  num_workers: 6
+  pin_memory: true
+
+
+unet:
+  in_channels: 1
+  out_channels: 1
+  base_channels: 64
+  channel_mults: [1, 2, 4, 8]
+  num_res_blocks: 2
+  attention_resolutions: [8]
+  dropout: 0.0
+  num_groups: 32
+  time_embed_dim: 256
+  grad_checkpoint: true
+  cond_mode: concat
+  cond_channels: 0
+
+adapter:
+  enabled: true
+  base_channels: 32
+  channel_mults: [1, 2, 4]
+  num_res_blocks: 1
+  attention_resolutions: []
+  dropout: 0.0
+  num_groups: 32
+  time_embed_dim: 128
+  grad_checkpoint: true
+  gate_t_min: 0.0                     # residual active over the whole trajectory
+  gate_t_max: 0.1
+  cond_mode: tophat
+  tophat_scales: [14, 24, 40]         # 7/12/20 px at 640, x2 on the 1280 grid
+  tophat_low_sigma: 30.0
+  tophat_gain: 1.0
+  tophat_include_low: true
+
+train:
+  output_dir: runs
+  exp_name: student_wfi_2x
+  seed: 1234
+  batch_size: 2
+  accum_steps: 1
+  lr: 0.0001
+  weight_decay: 0.0
+  grad_clip: 1.0
+  ema_decay: 0.9995
+  epochs: 200
+  max_steps: 6000
+  save_every: 500
+  val_every: 500
+  num_val_samples: 2
+  amp: true
+  amp_dtype: bf16
+  device: auto
+  log_every: 50
+  resume: null
+  teacher_ckpt: /path/to/runs/teacher_wfi/checkpoints/fm_teacher_best.pt
+  loss_weight: uniform
+  cond_dropout: 0.1
+  uncond_guidance: 1.0
+  w_cond: 1.0
+  cond_t_min: 0.1
+  cond_t_max: 0.6
+  freeze_backbone: true
+  trainable_prefixes: []
+
+cycle:
+  enabled: true
+  t_start: 0.4
+  k_steps: 2                          # training rollout (4 steps at inference)
+  inference_t_start: 0.4
+  inference_k_steps: 4
+  checkpoint_steps: true
+  w_cycle: 0.5
+  w_hist: 0.2
+  w_hf: 0.5
+  hf_scale: 5
+  w_bright_hf: 0.5
+  bright_hf_scale: 10
+  bright_hf_sigma: 16.0
+  bright_hf_quantile: 0.98
+  w_vessel_contrast: 0.2
+  vessel_scales: [14, 24, 40]
+  vessel_quantile: 0.998
+  vessel_annulus_radius: 12
+  vessel_contrast_target: 0.78
+  vessel_contrast_eps: 0.15
+  reverse_base_channels: 32
+  reverse_channel_mults: [1, 2, 4]
+  reverse_num_res_blocks: 1
+  reverse_grad_checkpoint: true
+  reverse_residual: true
+  reverse_lr: 0.0001
+
+flow:
+  t_scale: 1000.0
+  expected_teacher_step: 22000
+  init_from_teacher: true
