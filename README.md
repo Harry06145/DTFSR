@@ -89,8 +89,6 @@ DTFSR/
 ├── configs/
 │   ├── teacher_wfi.yaml        # flow-matching teacher on NIR-IIb (WFI)
 │   ├── student_wfi_2x.yaml     # adapter student, 640x512 -> 1280x1024
-│   ├── teacher_lsm_ft.yaml     # optional adaptation to light-sheet microscopy
-│   └── student_lsm.yaml        # adapter student, 320x256 -> 640x512
 ├── nir_translate/
 │   ├── config.py               # dataclass configuration
 │   ├── data.py                 # unpaired dataset + image loading / resizing
@@ -204,46 +202,9 @@ ROOT=/data/wfi_unpaired bash scripts/evaluate.sh \
   runs/student_wfi_2x/checkpoints/fm_student_step006000.pt configs/student_wfi_2x.yaml
 ```
 
-## Results
-
-Numbers below are produced by `scripts/metrics6.py`: SWD/MMD are sliced
-Wasserstein / RBF-MMD distances on four-orientation Gabor descriptors between the
-output and real NIR-IIb frames, SSIM is computed against the bicubically
-upsampled NIR-IIa input, and MUSIQ/NIMA/MANIQA are no-reference IQA scores.
-
-WFI test set (107 frames, 1280×1024 grid):
-
-| method | SWD ↓ | MMD ↓ | SSIM ↑ | MUSIQ ↑ | NIMA ↑ | MANIQA ↑ |
-| --- | --- | --- | --- | --- | --- | --- |
-| CinCGAN | 0.2033 | 0.00177 | 0.9535 | 24.81 | 4.213 | 0.8915 |
-| CycleGAN | 0.2412 | 0.00171 | 0.7186 | 21.49 | 3.971 | 0.8730 |
-| DKP | 0.3710 | 0.00334 | 0.8776 | 23.73 | 4.253 | 0.9068 |
-| ZSSR | 0.3909 | 0.00566 | 0.9774 | 21.95 | 4.365 | 0.9127 |
-| UNSB | 0.4127 | 0.01175 | 0.7695 | 22.61 | 4.392 | 0.8700 |
-| CycleSR | 0.6274 | 0.00693 | 0.8968 | 24.18 | 4.072 | 0.8354 |
-| DSGAN | 0.7195 | 0.00670 | 0.9345 | 27.78 | 4.129 | 0.8485 |
-| **DTFSR** | **0.0963** | **0.00136** | 0.9018 | 24.78 | **4.489** | **0.9382** |
-
-LSM test set (320×256 → 640×512): PSNR **22.73 dB**, SSIM **0.7020**,
-RMSE **22.32**, LPIPS **0.2314**, all best among the compared methods.
-
-Ablation (WFI, 640 grid, 20k steps; removing one term at a time) and the
-budget-sweep analysis are summarised in [`docs/RESULTS.md`](docs/RESULTS.md).
-Note that the ablation was run on the 640-grid variant for compute reasons; its
-numbers are internally consistent but not directly comparable to the 1280-grid
-numbers above.
-
 ## Pretrained weights
 
-| model | file | notes |
-| --- | --- | --- |
-| WFI teacher | `fm_teacher_best.pt` | 22k steps, 512×640 |
-| WFI student | `fm_student_step006000.pt` | 6k steps, 1280×1024 |
-| LSM teacher | `fm_teacher_lsm.pt` | 3k fine-tuning steps |
-| LSM student | `fm_student_lsm.pt` | 6k steps, 640×512 |
-
-Download links will be added upon publication; drop the files anywhere and point
-`train.teacher_ckpt` / `--student` at them.
+Checkpoints are coming soon. (after the paper is accepted)
 
 ## Citation
 
@@ -251,7 +212,7 @@ Download links will be added upon publication; drop the files anywhere and point
 @article{li2026dtfsr,
   title   = {Unpaired Cross-Window Prior Guidance via Frozen-Teacher Residual Adaptation for NIR-II Fluorescence Imaging Super-Resolution},
   author  = {Li, Hao and Zhao, Jinze and Huang, Qiushi and Tian, Jie and Hu, Zhenhua},
-  journal = {Expert Systems with Applications},
+  journal = {Not Published},
   year    = {2026}
 }
 ```
